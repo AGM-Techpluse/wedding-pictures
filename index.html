@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share Your Wedding Photos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet" />
+  <style>
+    :root {
+      /* Material Design 3 — Airy Sky-Blue & Frost-White Palette */
+      --md-primary: #1a73e8;
+      --md-primary-bright: #2d9cff;
+      --md-primary-hover: #155ec4;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #d8ebff;
+      --md-on-primary-container: #062e6f;
+
+      --md-secondary-container: #e8f1fb;
+      --md-on-secondary-container: #1c3a5e;
+
+      --md-success-container: #dcf4e6;
+      --md-on-success-container: #134e2a;
+
+      --md-surface: #f5f8fc;
+      --md-surface-container-low: #edf3fa;
+      --md-surface-container: #ffffff;
+      --md-surface-container-high: #e4eef9;
+
+      --md-on-surface: #111827;
+      --md-on-surface-variant: #4b5a6e;
+      --md-outline-variant: #d7e3f0;
+
+      --md-error: #d93025;
+      --md-error-container: #fce8e6;
+      --md-on-error-container: #690f0a;
+
+      /* Motion curves */
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+      --ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+
+      /* Elevation */
+      --elev-1: 0 2px 10px rgba(17, 45, 89, 0.05), 0 1px 2px rgba(17, 45, 89, 0.04);
+      --elev-2: 0 14px 36px rgba(26, 115, 232, 0.08), 0 3px 10px rgba(17, 24, 39, 0.04);
+      --elev-3: 0 24px 60px rgba(17, 45, 89, 0.16), 0 6px 18px rgba(17, 24, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(90, 200, 250, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 86% 85%, rgba(45, 156, 255, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, #ffffff 0%, var(--md-surface) 100%);
+      color: var(--md-on-surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 20px 16px 32px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+      line-height: 1;
+    }
+
+    /* =========================================================================
+       RESPONSIVE SHELL: Vertical Mobile App <-> Horizontal Desktop Hero
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: pageEnter 550ms var(--ease-decel) both;
+    }
+
+    @media (min-width: 920px) {
+      body {
+        padding: 36px 44px;
+      }
+
+      .app-shell {
+        max-width: 1120px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: center;
+        gap: 60px;
+      }
+    }
+
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================================================
+       HERO COLUMN (LEFT ON DESKTOP, TOP ON MOBILE)
+       ========================================================================= */
+    .hero-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    @media (min-width: 920px) {
+      .hero-col {
+        align-items: flex-start;
+        text-align: left;
+      }
+    }
+
+    /* Mini Glass Cloud Emblem in Hero */
+    .hero-cloud-badge {
+      position: relative;
+      width: 120px;
+      height: 78px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gentleFloat 4.6s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      transition: background 240ms ease, color 240ms ease, transform 300ms var(--ease-spring);
+    }
+
+    .live-pill .material-symbols-rounded {
+      font-size: 16px;
+      color: var(--md-primary);
+    }
+
+    .live-pill.success {
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+    }
+
+    .live-pill.success .material-symbols-rounded {
+      color: var(--md-on-success-container);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5.5vw, 3.35rem);
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--md-on-surface);
+    }
+
+    .subtitle {
+      margin: 14px 0 0;
+      color: var(--md-on-surface-variant);
+      font-size: 0.98rem;
+      max-width: 430px;
+    }
+
+    .feature-chips {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    @media (min-width: 920px) {
+      .feature-chips {
+        display: flex;
+      }
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--md-outline-variant);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--md-on-surface-variant);
+      box-shadow: var(--elev-1);
+    }
+
+    .chip .material-symbols-rounded {
+      font-size: 18px;
+      color: var(--md-primary);
+    }
+
+    /* =========================================================================
+       STEP 1 CARD: GUEST DETAILS (Material 3 Rounded Surface)
+       ========================================================================= */
+    .welcome-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(215, 227, 240, 0.9);
+      border-radius: 28px;
+      padding: 24px 22px 26px;
+      box-shadow: var(--elev-2);
+    }
+
+    @media (min-width: 920px) {
+      .welcome-card {
+        padding: 30px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: var(--md-primary-container);
+      color: var(--md-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon-badge .material-symbols-rounded {
+      font-size: 22px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-caption {
+      font-size: 0.8rem;
+      color: var(--md-on-surface-variant);
+      margin: 2px 0 0;
+    }
+
+    .config-warning {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fff4dd;
+      border: 1px solid #f0d28c;
+      color: #66490b;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+    }
+
+    .config-warning .material-symbols-rounded {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Material 3 Soft-Outlined Inputs */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap.textarea-wrap {
+      align-items: flex-start;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      color: var(--md-on-surface-variant);
+      font-size: 20px;
+      pointer-events: none;
+      transition: color 180ms ease;
+    }
+
+    .input-wrap.textarea-wrap .input-icon {
+      top: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      border: 1.5px solid var(--md-outline-variant);
+      border-radius: 18px;
+      font: inherit;
+      font-size: 0.94rem;
+      color: var(--md-on-surface);
+      background: var(--md-surface);
+      transition:
+        border-color 180ms var(--ease-emphasized),
+        background 180ms var(--ease-emphasized),
+        box-shadow 180ms var(--ease-emphasized);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #7c8ba1;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--md-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+
+    .input-wrap:focus-within .input-icon {
+      color: var(--md-primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    /* Material 3 Buttons */
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #2d9cff 0%, #1a73e8 100%);
+      color: var(--md-on-primary);
+      font: inherit;
+      font-size: clamp(0.88rem, 3.8vw, 0.98rem);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(26, 115, 232, 0.28);
+      transition:
+        transform 280ms var(--ease-spring),
+        box-shadow 200ms var(--ease-emphasized),
+        filter 180ms ease,
+        opacity 180ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.04);
+      box-shadow: 0 12px 28px rgba(26, 115, 232, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary .material-symbols-rounded {
+      font-size: 20px;
+    }
+
+    .btn-tonal {
+      min-height: 52px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 9999px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      font: inherit;
+      font-size: clamp(0.84rem, 3.5vw, 0.92rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 180ms ease, transform 240ms var(--ease-spring);
+    }
+
+    .btn-tonal:hover {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+
+    .btn-tonal:active {
+      transform: scale(0.97);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 18px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      animation: popIn 320ms var(--ease-spring) both;
+    }
+
+    .status-banner .material-symbols-rounded {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .status-banner.success {
+      display: flex;
+      background: var(--md-success-container);
+      color: var(--md-on-success-container);
+    }
+
+    .status-banner.error {
+      display: flex;
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 0.76rem;
+      color: var(--md-on-surface-variant);
+    }
+
+    .card-footer .material-symbols-rounded {
+      font-size: 15px;
+      color: var(--md-primary);
+    }
+
+    .powered-by {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--md-on-surface-variant);
+      opacity: 0.9;
+      letter-spacing: 0.01em;
+    }
+
+    .agm-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #020063;
+      line-height: 1;
+    }
+
+    .agm-brand svg {
+      width: 20px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .agm-wordmark {
+      font-size: 0.86rem;
+      letter-spacing: -0.01em;
+      color: #111827;
+    }
+
+    .agm-wordmark strong {
+      font-weight: 800;
+      color: #020063;
+    }
+
+    .agm-wordmark span {
+      font-weight: 400;
+    }
+
+    /* =========================================================================
+       STEP 2: NEAR-FULLSCREEN PHOTO UPLOAD MODAL
+       ========================================================================= */
+    .upload-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 29, 52, 0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms var(--ease-emphasized);
+    }
+
+    @media (min-width: 720px) {
+      .upload-modal-backdrop {
+        padding: 24px;
+      }
+    }
+
+    .upload-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .upload-modal {
+      width: 100%;
+      max-width: 820px;
+      height: 92vh;
+      max-height: 820px;
+      background: var(--md-surface-container);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 30px;
+      box-shadow: var(--elev-3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(24px) scale(0.95);
+      transition: transform 420ms var(--ease-spring);
+    }
+
+    .upload-modal-backdrop.open .upload-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--md-outline-variant);
+      background: rgba(255, 255, 255, 0.94);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 720px) {
+      .modal-header {
+        padding: 20px 28px;
+      }
+    }
+
+    .modal-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--md-surface-container-low);
+      color: var(--md-on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 180ms ease, transform 220ms var(--ease-spring);
+    }
+
+    .icon-btn:hover {
+      background: var(--md-surface-container-high);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-subtitle {
+      font-size: 0.8rem;
+      color: var(--md-on-surface-variant);
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Compact Photo-Icon + Number Badge */
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      background: var(--md-surface-container-low);
+      color: var(--md-on-surface-variant);
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 300ms var(--ease-spring), background 200ms ease, color 200ms ease;
+    }
+
+    .count-pill .material-symbols-rounded {
+      font-size: 17px;
+    }
+
+    .count-pill.has-items {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      transform: scale(1.05);
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .modal-body {
+        padding: 24px 28px;
+      }
+    }
+
+    /* =========================================================================
+       LARGE LIQUID-GLASS PICTURE DROPZONE INSIDE MODAL
+       ========================================================================= */
+    .dropzone {
+      position: relative;
+      border: 1.5px solid var(--md-outline-variant);
+      border-radius: 26px;
+      padding: 34px 20px 30px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(90, 200, 250, 0.2) 0%, rgba(237, 243, 250, 0.78) 68%),
+        var(--md-surface-container-low);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition:
+        border-color 220ms var(--ease-emphasized),
+        background 220ms var(--ease-emphasized),
+        padding 320ms var(--ease-emphasized),
+        box-shadow 240ms ease;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* When no photos selected yet, let the liquid-glass hero dropzone fill the modal nicely */
+    .modal-body.is-empty .dropzone {
+      flex: 1;
+      min-height: 300px;
+    }
+
+    /* When photos ARE selected, gently compact the dropzone so the photo grid shines */
+    .modal-body:not(.is-empty) .dropzone {
+      padding: 18px 18px 16px;
+    }
+
+    .dropzone:hover {
+      border-color: var(--md-primary-bright);
+      box-shadow: 0 12px 30px rgba(26, 115, 232, 0.12);
+    }
+
+    .dropzone.dragover {
+      border-color: var(--md-primary);
+      background: radial-gradient(circle at 50% 38%, rgba(45, 156, 255, 0.26) 0%, #e4f0ff 70%);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+    }
+
+    /* BIG Stage holding the two overlapping optical-glass squircles */
+    .glass-picker-stage {
+      position: relative;
+      width: 280px;
+      height: 176px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 360ms var(--ease-emphasized), height 360ms var(--ease-emphasized), margin 360ms var(--ease-emphasized);
+    }
+
+    .modal-body:not(.is-empty) .glass-picker-stage {
+      transform: scale(0.72);
+      height: 120px;
+      margin-bottom: 4px;
+    }
+
+    /* Back Squircle (Crisp sky-to-azure tile — moves in a subtle smaller orbit) */
+    .picker-tile-back {
+      position: absolute;
+      width: 116px;
+      height: 116px;
+      border-radius: 34px;
+      background: linear-gradient(145deg, #38bdf8 0%, #1a73e8 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        0 18px 36px rgba(26, 115, 232, 0.26),
+        0 4px 10px rgba(17, 45, 89, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      will-change: transform;
+    }
+
+    /* Front 100% Clear Transparent Liquid-Glass Squircle */
+    .picker-tile-glass {
+      position: absolute;
+      width: 124px;
+      height: 124px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 18px 40px rgba(26, 115, 232, 0.16),
+        0 4px 12px rgba(17, 24, 39, 0.07),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 4px rgba(26, 115, 232, 0.18),
+        inset 2px 0 4px rgba(255, 255, 255, 0.72),
+        inset -2px 0 4px rgba(90, 200, 250, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      will-change: transform;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Real Concave Optical Refraction Layer (filtered by 124x124 SVG SDF displacement map) */
+    .glass-refract-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+      filter: url(#liquidGlassRefract);
+      -webkit-filter: url(#liquidGlassRefract);
+    }
+
+    .refract-clone {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 116px;
+      height: 116px;
+      margin-left: -58px;
+      margin-top: -58px;
+      border-radius: 34px;
+      background: linear-gradient(145deg, #38bdf8 0%, #1a73e8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    /* Curved clear-glass specular rim & subtle diagonal reflection */
+    .glass-bevel-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.56) 0%,
+          rgba(255, 255, 255, 0.12) 22%,
+          rgba(255, 255, 255, 0) 48%,
+          rgba(255, 255, 255, 0.08) 78%,
+          rgba(255, 255, 255, 0.36) 100%
+        );
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.85),
+        inset 3px 3px 8px rgba(255, 255, 255, 0.48),
+        inset -3px -4px 9px rgba(26, 115, 232, 0.16);
+    }
+
+    .picker-tile-glass .glass-main-icon {
+      position: relative;
+      z-index: 4;
+      width: 58px;
+      height: 58px;
+      filter: drop-shadow(0 4px 10px rgba(17, 45, 89, 0.24));
+    }
+
+    .dropzone-title {
+      font-weight: 700;
+      font-size: 1.06rem;
+      margin: 0 0 4px;
+      color: var(--md-on-surface);
+    }
+
+    .dropzone-hint {
+      font-size: 0.84rem;
+      color: var(--md-on-surface-variant);
+      margin: 0;
+    }
+
+    /* Spacious Multi-Photo Gallery Grid inside Modal */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .preview-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .preview-grid:empty {
+      display: none;
+    }
+
+    .preview-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-low);
+      box-shadow: var(--elev-1);
+      animation: popIn 380ms var(--ease-spring) both;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      padding: 8px;
+      font-size: 0.72rem;
+      color: var(--md-on-surface-variant);
+      word-break: break-word;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: none;
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 200ms var(--ease-spring), background 150ms ease;
+    }
+
+    .remove-btn:hover {
+      background: rgba(17, 24, 39, 0.92);
+      transform: scale(1.08);
+    }
+
+    .remove-btn .material-symbols-rounded {
+      font-size: 16px;
+    }
+
+    .remove-btn:disabled {
+      display: none;
+    }
+
+    .badge {
+      position: absolute;
+      left: 7px;
+      bottom: 7px;
+      right: 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      text-align: center;
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge.uploading {
+      background: rgba(26, 115, 232, 0.92);
+    }
+
+    .badge.done {
+      background: rgba(19, 115, 51, 0.92);
+    }
+
+    .badge.error {
+      background: rgba(217, 48, 37, 0.92);
+    }
+
+    .modal-footer {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--md-outline-variant);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 720px) {
+      .modal-footer {
+        padding: 18px 28px 22px;
+      }
+    }
+
+    /* =========================================================================
+       SOFT, GLOSSY 3D FROSTED-GLASS CLOUD PRELOADER OVERLAY
+       ========================================================================= */
+    .cloud-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(246, 249, 253, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 320ms var(--ease-emphasized);
+    }
+
+    .cloud-preloader.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cloud-stage {
+      position: relative;
+      width: 330px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Orbiting icons that glide BEHIND the soft glossy cloud (z-index: 1) */
+    .orbit-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 46px;
+      height: 46px;
+      margin-left: -23px;
+      margin-top: -23px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(17, 24, 39, 0.12);
+      z-index: 1;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+    }
+
+    .orbit-icon .material-symbols-rounded {
+      font-size: 24px;
+    }
+
+    .orbit-icon.circle {
+      border-radius: 9999px;
+    }
+
+    .orbit-icon.ico-notes {
+      background: linear-gradient(180deg, #ffcf33 0%, #ffcf33 28%, #ffffff 28%, #ffffff 100%);
+      color: #9aa5b1;
+      --sx: -96px;
+      --sy: -76px;
+      --delay: 0s;
+    }
+
+    .orbit-icon.ico-photos {
+      background: #ffffff;
+      --sx: 46px;
+      --sy: -86px;
+      --delay: 0.18s;
+    }
+
+    .orbit-icon.ico-folder {
+      background: linear-gradient(145deg, #4fa8ff, #0a66ff);
+      color: #ffffff;
+      --sx: -128px;
+      --sy: 8px;
+      --delay: 0.34s;
+    }
+
+    .orbit-icon.ico-camera {
+      background: linear-gradient(145deg, #5ef27c, #24c759);
+      color: #ffffff;
+      --sx: 126px;
+      --sy: -6px;
+      --delay: 0.5s;
+    }
+
+    .orbit-icon.ico-heart {
+      background: linear-gradient(145deg, #b88bff, #7c4dff);
+      color: #ffffff;
+      --sx: -38px;
+      --sy: 92px;
+      --delay: 0.66s;
+    }
+
+    .orbit-icon.ico-mail {
+      background: linear-gradient(145deg, #47a3ff, #1473ff);
+      color: #ffffff;
+      --sx: 90px;
+      --sy: 84px;
+      --delay: 0.82s;
+    }
+
+    .cloud-preloader.active:not(.complete) .orbit-icon {
+      animation: absorbIntoCloud 2.8s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+      animation-delay: var(--delay);
+    }
+
+    .cloud-preloader.complete .orbit-icon {
+      animation: none;
+      opacity: 0;
+      transform: translate(0, 0) scale(0.3);
+      transition: all 420ms var(--ease-emphasized);
+    }
+
+    @keyframes absorbIntoCloud {
+      0% {
+        opacity: 0;
+        transform: translate(calc(var(--sx) * 1.15), calc(var(--sy) * 1.15)) scale(0.75);
+        filter: blur(0px);
+      }
+      14% {
+        opacity: 1;
+        transform: translate(var(--sx), var(--sy)) scale(1);
+        filter: blur(0px);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(calc(var(--sx) * 0.88), calc(var(--sy) * 0.88)) scale(1);
+        filter: blur(0px);
+      }
+      66% {
+        opacity: 0.95;
+        transform: translate(calc(var(--sx) * 0.22), calc(var(--sy) * 0.2)) scale(1.22);
+        filter: blur(10px);
+      }
+      84% {
+        opacity: 0;
+        transform: translate(0px, 0px) scale(0.5);
+        filter: blur(16px);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(0px, 0px) scale(0.5);
+        filter: blur(16px);
+      }
+    }
+
+    /* Soft, Pillowy Glossy 3D Cloud Shell (above the icons at z-index: 3) */
+    .glass-cloud-wrap {
+      position: relative;
+      z-index: 3;
+      width: 240px;
+      height: 164px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 500ms var(--ease-spring);
+    }
+
+    .cloud-preloader.active:not(.complete) .glass-cloud-wrap {
+      animation: cloudBreathe 2.8s ease-in-out infinite;
+    }
+
+    .cloud-preloader.complete .glass-cloud-wrap {
+      transform: scale(1.06);
+    }
+
+    @keyframes cloudBreathe {
+      0%, 100% { transform: scale(1); }
+      55% { transform: scale(1.045); }
+    }
+
+    /* Soft frosted backdrop clipped to cloud shape */
+    .glass-cloud-blur {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      background: radial-gradient(
+        ellipse at 50% 25%,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(176, 228, 255, 0.44) 50%,
+        rgba(64, 166, 255, 0.56) 100%
+      );
+      clip-path: path('M 58 152 C 26 152 6 128 6 100 C 6 76 23 55 46 50 C 50 30 68 17 88 17 C 94 17 101 18 106 22 C 118 9 135 2 155 2 C 189 2 215 28 216 61 C 230 69 238 84 238 101 C 238 129 215 152 185 152 Z');
+      transition: background 550ms ease;
+    }
+
+    /* Pure Luminous Sky-Blue Glossy Cloud State (Screenshot 4) when complete */
+    .cloud-preloader.complete .glass-cloud-blur {
+      background: radial-gradient(
+        ellipse at 50% 18%,
+        rgba(218, 243, 255, 0.92) 0%,
+        rgba(94, 191, 255, 0.94) 48%,
+        rgba(24, 126, 255, 0.98) 100%
+      );
+    }
+
+    .glass-cloud-svg {
+      position: relative;
+      z-index: 2;
+      width: 240px;
+      height: 164px;
+      overflow: visible;
+      filter: drop-shadow(0 20px 38px rgba(34, 134, 255, 0.28));
+    }
+
+    .cloud-check {
+      position: absolute;
+      z-index: 4;
+      bottom: 32px;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--md-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(17, 74, 158, 0.22);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 320ms ease, transform 480ms var(--ease-spring);
+    }
+
+    .cloud-check .material-symbols-rounded {
+      font-size: 30px;
+    }
+
+    .cloud-preloader.complete .cloud-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .preloader-meta {
+      margin-top: 14px;
+      text-align: center;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .preloader-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--md-on-surface);
+    }
+
+    .preloader-sub {
+      font-size: 0.88rem;
+      color: var(--md-on-surface-variant);
+      margin: 0 0 16px;
+      min-height: 1.2em;
+    }
+
+    .preloader-bar-bg {
+      height: 8px;
+      background: var(--md-primary-container);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .preloader-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #5ac8fa 0%, #1a73e8 100%);
+      transition: width 320ms var(--ease-emphasized);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- LEFT (Desktop) / TOP (Mobile): Soft Glossy Cloud Hero -->
+    <section class="hero-col">
+      <div class="hero-cloud-badge" aria-hidden="true">
+        <svg width="118" height="78" viewBox="0 0 220 152" fill="none">
+          <defs>
+            <linearGradient id="heroCloudGrad" x1="110" y1="6" x2="110" y2="144" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E5F4FF" />
+              <stop offset="50%" stop-color="#76C7FF" />
+              <stop offset="100%" stop-color="#2286FF" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M54 140C24 140 6 118 6 92C6 70 21 51 42 46C46 28 62 16 80 16C86 16 92 17 97 20C108 8 124 2 142 2C173 2 197 26 198 56C211 63 218 77 218 93C218 119 197 140 170 140H54Z"
+            fill="url(#heroCloudGrad)"
+            stroke="rgba(255,255,255,0.9)"
+            stroke-width="3"
+          />
+          <path d="M42 46C58 43 75 51 83 66" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M198 56C182 50 163 56 153 71" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M97 20C84 31 77 48 79 66" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="live-pill" id="livePill">
+        <span class="material-symbols-rounded" id="livePillIcon">cloud_done</span>
+        <span id="livePillText">Direct to our wedding album</span>
+      </div>
+
+      <h1 id="coupleNames">Our Wedding</h1>
+      <p class="subtitle" id="eventSubtitle">
+        Captured a favorite moment? Enter your name below and upload your photos straight to our private wedding album.
+      </p>
+
+      <div class="feature-chips" aria-label="Album highlights">
+        <span class="chip">
+          <span class="material-symbols-rounded">no_accounts</span>
+          No Google login
+        </span>
+        <span class="chip">
+          <span class="material-symbols-rounded">hd</span>
+          Original quality
+        </span>
+        <span class="chip">
+          <span class="material-symbols-rounded">lock</span>
+          Private album
+        </span>
+      </div>
+    </section>
+
+    <!-- RIGHT (Desktop) / BOTTOM (Mobile): Step 1 — Guest Details Card -->
+    <section class="welcome-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-icon-badge" aria-hidden="true">
+            <span class="material-symbols-rounded">waving_hand</span>
+          </div>
+          <div>
+            <h2 class="card-title">Who's sharing?</h2>
+            <p class="card-caption">Add your name so we know who took the shots</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="configWarning" class="config-warning">
+        <span class="material-symbols-rounded">warning</span>
+        <div>
+          <strong>Setup needed:</strong> Paste your deployed Google Apps Script Web App URL into
+          <code>SCRIPT_URL</code> in <code>index.html</code> before sharing.
+        </div>
+      </div>
+
+      <form id="guestForm" novalidate>
+        <div class="field-row">
+          <div class="input-wrap">
+            <span class="material-symbols-rounded input-icon" aria-hidden="true">person</span>
+            <input
+              type="text"
+              id="guestName"
+              placeholder="Your name (optional)"
+              aria-label="Your name"
+              maxlength="60"
+            />
+          </div>
+
+          <div class="input-wrap textarea-wrap">
+            <span class="material-symbols-rounded input-icon" aria-hidden="true">edit_note</span>
+            <textarea
+              id="caption"
+              placeholder="Leave a short note for the couple (optional)"
+              aria-label="Short note for the couple"
+              maxlength="300"
+            ></textarea>
+          </div>
+
+          <div class="input-wrap" id="passcodeField" style="display: none;">
+            <span class="material-symbols-rounded input-icon" aria-hidden="true">key</span>
+            <input
+              type="password"
+              id="passcode"
+              placeholder="Event passcode"
+              aria-label="Event passcode"
+            />
+          </div>
+        </div>
+
+        <button type="submit" id="openPickerBtn" class="btn-primary">
+          <span class="material-symbols-rounded">add_a_photo</span>
+          <span>Continue to Photos</span>
+          <span class="material-symbols-rounded">arrow_forward</span>
+        </button>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+          <span class="material-symbols-rounded" id="statusBannerIcon">check_circle</span>
+          <span id="statusBannerText"></span>
+        </div>
+      </form>
+
+      <div class="card-footer">
+        <span class="material-symbols-rounded">verified_user</span>
+        <span>Saved privately to the couple's wedding album</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="powered-by">
+    <span>Powered by</span>
+    <span class="agm-brand">
+      <svg viewBox="0 0 100 92" fill="none" aria-hidden="true">
+        <defs>
+          <mask id="agmCutouts">
+            <rect width="100" height="92" fill="white" />
+            <!-- Hexagonal gap around center hexagon -->
+            <polygon
+              points="50,37.5 65.5,46.5 65.5,64.5 50,73.5 34.5,64.5 34.5,46.5"
+              fill="none"
+              stroke="black"
+              stroke-width="6.5"
+              stroke-linejoin="miter"
+            />
+            <!-- 4 radial channels: top, bottom, lower-left, lower-right -->
+            <line x1="50" y1="38" x2="50" y2="0" stroke="black" stroke-width="6.5" />
+            <line x1="50" y1="73" x2="50" y2="94" stroke="black" stroke-width="6.5" />
+            <line x1="35" y1="64.5" x2="2" y2="83.5" stroke="black" stroke-width="6.5" />
+            <line x1="65" y1="64.5" x2="98" y2="83.5" stroke="black" stroke-width="6.5" />
+          </mask>
+        </defs>
+        <path
+          d="M38 10C40 6.5 43 5 46.5 5H53.5C57 5 60 6.5 62 10L93 68C96 73.5 92.5 86 85.5 86H14.5C7.5 86 4 73.5 7 68L38 10Z"
+          fill="#020063"
+          mask="url(#agmCutouts)"
+        />
+      </svg>
+      <span class="agm-wordmark"><strong>AGM</strong> <span>Tech Pluse</span></span>
+    </span>
+  </footer>
+
+  <!-- STEP 2: NEAR-FULLSCREEN LIQUID-GLASS PHOTO UPLOAD MODAL -->
+  <div class="upload-modal-backdrop" id="uploadModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="upload-modal">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Back to details">
+            <span class="material-symbols-rounded">arrow_back</span>
+          </button>
+          <div style="min-width:0;">
+            <h2 class="modal-title" id="modalTitle">Select Your Photos</h2>
+            <p class="modal-subtitle" id="modalSubtitle">Choose one or multiple pictures to upload</p>
+          </div>
+        </div>
+        <span class="count-pill" id="countPill" aria-label="Selected photos count">
+          <span class="material-symbols-rounded" aria-hidden="true">photo</span>
+          <span id="countNumber">0</span>
+        </span>
+      </div>
+
+      <div class="modal-body is-empty" id="modalBody">
+        <!-- BIG LIQUID-GLASS PICTURE DROPZONE -->
+        <div class="dropzone" id="dropzone">
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/*"
+            multiple
+            aria-label="Choose wedding photos"
+          />
+
+          <div class="glass-picker-stage" id="glassPickerStage" aria-hidden="true">
+            <!-- SVG filter for real 124x124 concave rounded-squircle bevel refraction + RGB chromatic dispersion -->
+            <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+              <defs>
+                <filter id="liquidGlassRefract" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+                  <feImage id="refractMapImg" x="0" y="0" width="124" height="124" preserveAspectRatio="none" result="dispMap" />
+
+                  <!-- Red channel: strongest concave bend at the curved glass bevel -->
+                  <feColorMatrix in="SourceGraphic" type="matrix"
+                    values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
+                  <feDisplacementMap in="chR" in2="dispMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="dispR" />
+
+                  <!-- Green channel: medium concave bend -->
+                  <feColorMatrix in="SourceGraphic" type="matrix"
+                    values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
+                  <feDisplacementMap in="chG" in2="dispMap" scale="21" xChannelSelector="R" yChannelSelector="G" result="dispG" />
+
+                  <!-- Blue channel: tighter concave bend -> real RGB chromatic fringe along curved edges -->
+                  <feColorMatrix in="SourceGraphic" type="matrix"
+                    values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
+                  <feDisplacementMap in="chB" in2="dispMap" scale="15" xChannelSelector="R" yChannelSelector="G" result="dispB" />
+
+                  <feComposite in="dispR" in2="dispG" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="dispRG" />
+                  <feComposite in="dispRG" in2="dispB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="dispRGB" />
+                </filter>
+              </defs>
+            </svg>
+
+            <!-- Back sky-to-azure squircle -->
+            <div class="picker-tile-back" id="pickerTileBack">
+              <span class="material-symbols-rounded" style="font-size:54px;color:#ffffff;">
+                photo_camera
+              </span>
+            </div>
+
+            <!-- Front 100% clear transparent liquid-glass picture squircle -->
+            <div class="picker-tile-glass" id="pickerTileGlass">
+              <div class="glass-refract-layer">
+                <div class="refract-clone" id="refractClone">
+                  <span class="material-symbols-rounded" style="font-size:54px;color:#ffffff;">
+                    photo_camera
+                  </span>
+                </div>
+              </div>
+              <div class="glass-bevel-sheen"></div>
+              <svg class="glass-main-icon" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="picSky" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="55%" stop-color="#2563EB" />
+                    <stop offset="100%" stop-color="#1D4ED8" />
+                  </linearGradient>
+                  <linearGradient id="picHill1" x1="8" y1="22" x2="32" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34D399" />
+                    <stop offset="100%" stop-color="#059669" />
+                  </linearGradient>
+                  <linearGradient id="picHill2" x1="22" y1="24" x2="44" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FB7185" />
+                    <stop offset="50%" stop-color="#F59E0B" />
+                    <stop offset="100%" stop-color="#38BDF8" />
+                  </linearGradient>
+                </defs>
+                <rect x="4" y="6" width="40" height="36" rx="10" fill="url(#picSky)" />
+                <circle cx="32.5" cy="16.5" r="4.5" fill="#FDE047" />
+                <path d="M4 33L15.5 22.5C17.2 21 19.8 21 21.5 22.5L32 32.5V42H14C8.5 42 4 37.5 4 32V33Z" fill="url(#picHill1)" />
+                <path d="M21 35L30.5 26.5C32.1 25.1 34.5 25.1 36.1 26.5L44 33.5V32C44 37.5 39.5 42 34 42H21V35Z" fill="url(#picHill2)" />
+              </svg>
+            </div>
+          </div>
+
+          <p class="dropzone-title" id="dropzoneTitle">Tap to choose or take photos</p>
+          <p class="dropzone-hint">Pick multiple pictures at once • JPG, PNG, HEIC</p>
+        </div>
+
+        <!-- Spacious Multi-Photo Preview Gallery -->
+        <div id="previewGrid" class="preview-grid"></div>
+
+        <div id="modalBanner" class="status-banner" role="status" aria-live="polite" style="margin-top:0;">
+          <span class="material-symbols-rounded" id="modalBannerIcon">error</span>
+          <span id="modalBannerText"></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="addMoreBtn" class="btn-tonal" style="display:none;">
+          <span class="material-symbols-rounded">add</span>
+          <span>Add More</span>
+        </button>
+        <button type="button" id="uploadBtn" class="btn-primary" disabled>
+          <span class="material-symbols-rounded" id="uploadBtnIcon">cloud_upload</span>
+          <span id="uploadBtnLabel">Upload Photos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOFT, GLOSSY 3D FROSTED-GLASS CLOUD UPLOAD PRELOADER -->
+  <div class="cloud-preloader" id="cloudPreloader" role="dialog" aria-modal="true" aria-label="Uploading photos">
+    <div class="cloud-stage">
+      <!-- Orbiting icons that glide behind the soft glossy cloud -->
+      <div class="orbit-icon ico-notes" aria-hidden="true">
+        <span class="material-symbols-rounded" style="font-size:20px;margin-top:8px;">notes</span>
+      </div>
+
+      <div class="orbit-icon ico-photos" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 32 32">
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#FF3B30" opacity="0.88" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#FF9500" opacity="0.88" transform="rotate(45 16 16)" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#FFCC00" opacity="0.88" transform="rotate(90 16 16)" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#34C759" opacity="0.88" transform="rotate(135 16 16)" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#30B0C7" opacity="0.88" transform="rotate(180 16 16)" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#007AFF" opacity="0.88" transform="rotate(225 16 16)" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#5856D6" opacity="0.88" transform="rotate(270 16 16)" />
+          <ellipse cx="16" cy="8.5" rx="3.3" ry="6" fill="#AF52DE" opacity="0.88" transform="rotate(315 16 16)" />
+        </svg>
+      </div>
+
+      <div class="orbit-icon ico-folder" aria-hidden="true">
+        <span class="material-symbols-rounded">folder</span>
+      </div>
+
+      <div class="orbit-icon circle ico-camera" aria-hidden="true">
+        <span class="material-symbols-rounded">photo_camera</span>
+      </div>
+
+      <div class="orbit-icon circle ico-heart" aria-hidden="true">
+        <span class="material-symbols-rounded">favorite</span>
+      </div>
+
+      <div class="orbit-icon ico-mail" aria-hidden="true">
+        <span class="material-symbols-rounded">image</span>
+      </div>
+
+      <!-- Soft Glossy 3D Translucent Cloud Shell (above the icons) -->
+      <div class="glass-cloud-wrap">
+        <div class="glass-cloud-blur"></div>
+        <svg class="glass-cloud-svg" viewBox="0 0 240 164" fill="none">
+          <defs>
+            <linearGradient id="cloudRim" x1="120" y1="2" x2="120" y2="154" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.96)" />
+              <stop offset="48%" stop-color="rgba(182,230,255,0.8)" />
+              <stop offset="100%" stop-color="rgba(45,156,255,0.88)" />
+            </linearGradient>
+            <radialGradient id="preloaderGloss" cx="48%" cy="20%" r="58%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.88)" />
+              <stop offset="55%" stop-color="rgba(255,255,255,0.18)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+            </radialGradient>
+            <filter id="preloaderSoftBlur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
+            <clipPath id="preloaderCloudClip">
+              <path d="M58 152C26 152 6 128 6 100C6 76 23 55 46 50C50 30 68 17 88 17C94 17 101 18 106 22C118 9 135 2 155 2C189 2 215 28 216 61C230 69 238 84 238 101C238 129 215 152 185 152H58Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Soft volumetric inner gloss highlights -->
+          <g clip-path="url(#preloaderCloudClip)">
+            <ellipse cx="152" cy="34" rx="56" ry="30" fill="url(#preloaderGloss)" filter="url(#preloaderSoftBlur)" />
+            <ellipse cx="54" cy="84" rx="38" ry="26" fill="url(#preloaderGloss)" opacity="0.8" filter="url(#preloaderSoftBlur)" />
+            <ellipse cx="198" cy="84" rx="34" ry="22" fill="url(#preloaderGloss)" opacity="0.6" filter="url(#preloaderSoftBlur)" />
+            <ellipse cx="122" cy="149" rx="96" ry="18" fill="rgba(168,226,255,0.52)" filter="url(#preloaderSoftBlur)" />
+          </g>
+
+          <!-- Crisp silky glass outline + overlapping dome arcs -->
+          <path
+            d="M58 152C26 152 6 128 6 100C6 76 23 55 46 50C50 30 68 17 88 17C94 17 101 18 106 22C118 9 135 2 155 2C189 2 215 28 216 61C230 69 238 84 238 101C238 129 215 152 185 152H58Z"
+            stroke="url(#cloudRim)"
+            stroke-width="2.5"
+          />
+          <path d="M46 50C66 46 86 57 95 77" stroke="rgba(255,255,255,0.88)" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M106 22C91 36 83 56 86 76" stroke="rgba(148,210,255,0.62)" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M216 61C196 54 173 62 160 82" stroke="rgba(130,204,255,0.62)" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        <div class="cloud-check">
+          <span class="material-symbols-rounded">check</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="preloader-meta">
+      <p class="preloader-title" id="preloaderTitle">Uploading photo 1 of 1…</p>
+      <p class="preloader-sub" id="preloaderSub"></p>
+      <div class="preloader-bar-bg">
+        <div class="preloader-bar-fill" id="preloaderBarFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — EDIT THESE VALUES
+    // =========================================================================
+    const CONFIG = {
+      // Paste your Google Apps Script Web App URL here (ends in /exec)
+      SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwAeCR68XOdZdwysRtOEKcN3fQ0ZxxZy1g-tnyG1OF7Yxy-eibUW19ME3kZlu9oGIA/exec',
+
+      // Customize the page heading & subtitle
+      COUPLE_NAMES: 'Our Wedding',
+      EVENT_SUBTITLE:
+        'Captured a favorite moment? Enter your name below and upload your photos straight to our private wedding album.',
+
+      // Set to true only if you also set PASSCODE in apps-script/Code.gs
+      REQUIRE_PASSCODE: false,
+
+      // Resize only very large images (> 12 MB) to stay safely under Apps Script limits
+      AUTO_COMPRESS_ABOVE_BYTES: 12 * 1024 * 1024,
+      MAX_FILE_SIZE_BYTES: 25 * 1024 * 1024,
+    };
+    // =========================================================================
+
+    document.getElementById('coupleNames').textContent = CONFIG.COUPLE_NAMES;
+    document.getElementById('eventSubtitle').textContent = CONFIG.EVENT_SUBTITLE;
+    if (CONFIG.REQUIRE_PASSCODE) {
+      document.getElementById('passcodeField').style.display = 'flex';
+    }
+    if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+      document.getElementById('configWarning').style.display = 'flex';
+    }
+
+    const livePill = document.getElementById('livePill');
+    const livePillIcon = document.getElementById('livePillIcon');
+    const livePillText = document.getElementById('livePillText');
+
+    const guestForm = document.getElementById('guestForm');
+    const guestNameInput = document.getElementById('guestName');
+    const captionInput = document.getElementById('caption');
+    const passcodeInput = document.getElementById('passcode');
+    const statusBanner = document.getElementById('statusBanner');
+    const statusBannerIcon = document.getElementById('statusBannerIcon');
+    const statusBannerText = document.getElementById('statusBannerText');
+
+    const uploadModalBackdrop = document.getElementById('uploadModalBackdrop');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalBody = document.getElementById('modalBody');
+    const countPill = document.getElementById('countPill');
+    const countNumber = document.getElementById('countNumber');
+
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const dropzoneTitle = document.getElementById('dropzoneTitle');
+    const previewGrid = document.getElementById('previewGrid');
+    const addMoreBtn = document.getElementById('addMoreBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadBtnIcon = document.getElementById('uploadBtnIcon');
+    const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+    const modalBanner = document.getElementById('modalBanner');
+    const modalBannerIcon = document.getElementById('modalBannerIcon');
+    const modalBannerText = document.getElementById('modalBannerText');
+
+    const cloudPreloader = document.getElementById('cloudPreloader');
+    const preloaderTitle = document.getElementById('preloaderTitle');
+    const preloaderSub = document.getElementById('preloaderSub');
+    const preloaderBarFill = document.getElementById('preloaderBarFill');
+
+    /** @type {Array<{ id: string, file: File, previewUrl: string | null, status: 'ready' | 'uploading' | 'done' | 'error', errorMsg?: string }>} */
+    let selectedItems = [];
+    let isUploading = false;
+
+    // Step 1 -> Step 2 (Open Near-Fullscreen Upload Modal)
+    guestForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideBanner();
+
+      if (CONFIG.REQUIRE_PASSCODE && !passcodeInput.value.trim()) {
+        showBanner('error', 'Please enter the event passcode first.');
+        passcodeInput.focus();
+        return;
+      }
+
+      openUploadModal();
+    });
+
+    function openUploadModal() {
+      const name = guestNameInput.value.trim();
+      modalSubtitle.textContent = name
+        ? `Sharing as ${name} • Pick one or multiple photos`
+        : 'Choose one or multiple pictures to upload';
+      hideModalBanner();
+      uploadModalBackdrop.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeUploadModal() {
+      if (isUploading) return;
+      uploadModalBackdrop.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    closeModalBtn.addEventListener('click', closeUploadModal);
+    uploadModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === uploadModalBackdrop) closeUploadModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && uploadModalBackdrop.classList.contains('open')) {
+        closeUploadModal();
+      }
+    });
+
+    addMoreBtn.addEventListener('click', () => {
+      if (!isUploading) fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      addFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files) {
+        addFiles(e.dataTransfer.files);
+      }
+    });
+
+    function addFiles(fileList) {
+      if (isUploading) return;
+      hideModalBanner();
+
+      const files = Array.from(fileList).filter((f) => {
+        if (f.type && f.type.startsWith('image/')) return true;
+        return /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name);
+      });
+
+      for (const file of files) {
+        const previewUrl = URL.createObjectURL(file);
+        selectedItems.push({
+          id: Math.random().toString(36).slice(2),
+          file,
+          previewUrl,
+          status: 'ready',
+        });
+      }
+
+      renderPreviews();
+      updateModalState();
+    }
+
+    function removeItem(id) {
+      if (isUploading) return;
+      const idx = selectedItems.findIndex((item) => item.id === id);
+      if (idx !== -1) {
+        if (selectedItems[idx].previewUrl) {
+          URL.revokeObjectURL(selectedItems[idx].previewUrl);
+        }
+        selectedItems.splice(idx, 1);
+      }
+      renderPreviews();
+      updateModalState();
+    }
+
+    function updateModalState() {
+      const count = selectedItems.length;
+      const pendingCount = selectedItems.filter((i) => i.status !== 'done').length;
+
+      countNumber.textContent = String(count);
+      countPill.classList.toggle('has-items', count > 0);
+      modalBody.classList.toggle('is-empty', count === 0);
+      addMoreBtn.style.display = count > 0 ? 'inline-flex' : 'none';
+      dropzoneTitle.textContent =
+        count > 0 ? 'Tap here to add more photos' : 'Tap to choose or take photos';
+
+      uploadBtn.disabled = isUploading || pendingCount === 0;
+      if (isUploading) {
+        uploadBtnIcon.textContent = 'cloud_sync';
+        uploadBtnLabel.textContent = 'Uploading…';
+      } else if (pendingCount === 0) {
+        uploadBtnIcon.textContent = 'cloud_upload';
+        uploadBtnLabel.textContent = 'Upload Photos';
+      } else if (selectedItems.some((i) => i.status === 'error')) {
+        uploadBtnIcon.textContent = 'refresh';
+        uploadBtnLabel.textContent = `Retry ${pendingCount} Photo${pendingCount > 1 ? 's' : ''}`;
+      } else {
+        uploadBtnIcon.textContent = 'cloud_upload';
+        uploadBtnLabel.textContent = `Upload ${pendingCount} Photo${pendingCount > 1 ? 's' : ''}`;
+      }
+    }
+
+    function renderPreviews() {
+      previewGrid.innerHTML = '';
+
+      for (const item of selectedItems) {
+        const wrap = document.createElement('div');
+        wrap.className = 'preview-item';
+
+        const img = document.createElement('img');
+        img.src = item.previewUrl;
+        img.alt = item.file.name;
+        img.onerror = () => {
+          img.remove();
+          const fb = document.createElement('div');
+          fb.className = 'preview-fallback';
+          fb.innerHTML = `<span class="material-symbols-rounded" style="font-size:22px;color:var(--md-primary)">image</span><span>${escapeHtml(item.file.name)}</span>`;
+          wrap.prepend(fb);
+        };
+        wrap.appendChild(img);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-btn';
+        removeBtn.title = 'Remove photo';
+        removeBtn.innerHTML = '<span class="material-symbols-rounded">close</span>';
+        removeBtn.disabled = isUploading;
+        removeBtn.addEventListener('click', () => removeItem(item.id));
+        wrap.appendChild(removeBtn);
+
+        if (item.status !== 'ready') {
+          const badge = document.createElement('div');
+          badge.className = 'badge ' + item.status;
+          if (item.status === 'uploading') badge.textContent = 'Uploading…';
+          if (item.status === 'done') badge.textContent = 'Saved';
+          if (item.status === 'error') badge.textContent = item.errorMsg || 'Failed';
+          wrap.appendChild(badge);
+        }
+
+        previewGrid.appendChild(wrap);
+      }
+    }
+
+    function showBanner(type, message) {
+      statusBanner.className = 'status-banner ' + type;
+      statusBannerIcon.textContent = type === 'success' ? 'check_circle' : 'error';
+      statusBannerText.textContent = message;
+    }
+
+    function hideBanner() {
+      statusBanner.className = 'status-banner';
+      statusBannerText.textContent = '';
+    }
+
+    function showModalBanner(type, message) {
+      modalBanner.className = 'status-banner ' + type;
+      modalBannerIcon.textContent = type === 'success' ? 'check_circle' : 'error';
+      modalBannerText.textContent = message;
+    }
+
+    function hideModalBanner() {
+      modalBanner.className = 'status-banner';
+      modalBannerText.textContent = '';
+    }
+
+    // Upload Action from Modal Footer
+    uploadBtn.addEventListener('click', async () => {
+      if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+        showModalBanner('error', 'This page is not connected yet. Set SCRIPT_URL in index.html.');
+        return;
+      }
+
+      const toUpload = selectedItems.filter((item) => item.status !== 'done');
+      if (toUpload.length === 0 || isUploading) return;
+
+      const guestName = guestNameInput.value.trim();
+      const caption = captionInput.value.trim();
+      const passcode = CONFIG.REQUIRE_PASSCODE ? passcodeInput.value.trim() : '';
+
+      isUploading = true;
+      hideModalBanner();
+      updateModalState();
+      renderPreviews();
+
+      // Open Soft Glossy Cloud Preloader
+      cloudPreloader.classList.remove('complete');
+      cloudPreloader.classList.add('active');
+      preloaderTitle.textContent = `Uploading photo 1 of ${toUpload.length}…`;
+      preloaderSub.textContent = '';
+      preloaderBarFill.style.width = '10%';
+
+      let uploadedNow = 0;
+      let failedNow = 0;
+
+      for (let i = 0; i < toUpload.length; i++) {
+        const item = toUpload[i];
+        item.status = 'uploading';
+        item.errorMsg = '';
+        renderPreviews();
+
+        const percent = Math.round((i / toUpload.length) * 100);
+        preloaderBarFill.style.width = Math.max(percent, 12) + '%';
+        preloaderTitle.textContent = `Uploading photo ${i + 1} of ${toUpload.length}…`;
+
+        try {
+          const prepared = await prepareFile(item.file);
+          await uploadSinglePhoto({
+            filename: prepared.filename,
+            mimeType: prepared.mimeType,
+            data: prepared.base64,
+            guestName,
+            caption,
+            passcode,
+          });
+          item.status = 'done';
+          uploadedNow++;
+        } catch (err) {
+          item.status = 'error';
+          item.errorMsg = err && err.message ? err.message : 'Failed';
+          failedNow++;
+        }
+
+        renderPreviews();
+      }
+
+      preloaderBarFill.style.width = '100%';
+      isUploading = false;
+
+      if (failedNow === 0) {
+        // Pure glossy sky-blue cloud celebration
+        cloudPreloader.classList.add('complete');
+        preloaderTitle.textContent = 'Saved to Wedding Album!';
+        preloaderSub.textContent = `${uploadedNow} photo${uploadedNow > 1 ? 's' : ''} safely uploaded.`;
+
+        await new Promise((r) => setTimeout(r, 1500));
+        cloudPreloader.classList.remove('active', 'complete');
+
+        for (const item of selectedItems) {
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        }
+        selectedItems = [];
+        renderPreviews();
+        updateModalState();
+        closeUploadModal();
+
+        showBanner(
+          'success',
+          `Thank you${guestName ? ', ' + guestName : ''}! ${uploadedNow} photo${uploadedNow > 1 ? 's were' : ' was'} saved to the wedding album. Tap Continue anytime to add more!`
+        );
+        livePill.className = 'live-pill success';
+        livePillIcon.textContent = 'cloud_done';
+        livePillText.textContent = `${uploadedNow} photo${uploadedNow > 1 ? 's' : ''} saved!`;
+      } else {
+        cloudPreloader.classList.remove('active', 'complete');
+        selectedItems = selectedItems.filter((item) => {
+          if (item.status === 'done') {
+            if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+            return false;
+          }
+          return true;
+        });
+        renderPreviews();
+        updateModalState();
+        showModalBanner(
+          'error',
+          `${uploadedNow > 0 ? uploadedNow + ' photo(s) saved, but ' : ''}${failedNow} photo(s) could not be uploaded. Check your connection and tap Retry.`
+        );
+      }
+    });
+
+    async function prepareFile(file) {
+      let targetFile = file;
+      let mimeType = file.type || guessMimeType(file.name);
+      let filename = file.name || 'wedding-photo.jpg';
+
+      if (file.size > CONFIG.AUTO_COMPRESS_ABOVE_BYTES) {
+        const compressed = await tryCompressImage(file);
+        if (compressed) {
+          targetFile = compressed.blob;
+          mimeType = 'image/jpeg';
+          filename = filename.replace(/\.[^.]+$/, '') + '.jpg';
+        }
+      }
+
+      if (targetFile.size > CONFIG.MAX_FILE_SIZE_BYTES) {
+        throw new Error('File too large (>25 MB)');
+      }
+
+      const base64 = await blobToBase64(targetFile);
+      return { filename, mimeType, base64 };
+    }
+
+    async function uploadSinglePhoto(payload) {
+      // Using text/plain avoids a CORS OPTIONS preflight request, which Google Apps Script does not support.
+      const response = await fetch(CONFIG.SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (!result || !result.ok) {
+        throw new Error((result && result.error) || 'Upload rejected');
+      }
+      return result;
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('Could not read file'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function tryCompressImage(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 2560;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => resolve(blob ? { blob } : null),
+            'image/jpeg',
+            0.85
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
+    function guessMimeType(filename) {
+      const lower = String(filename || '').toLowerCase();
+      if (lower.endsWith('.png')) return 'image/png';
+      if (lower.endsWith('.webp')) return 'image/webp';
+      if (lower.endsWith('.gif')) return 'image/gif';
+      if (lower.endsWith('.heic')) return 'image/heic';
+      if (lower.endsWith('.heif')) return 'image/heif';
+      return 'image/jpeg';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[ch]));
+    }
+
+    // =========================================================================
+    // LIVE 60FPS CONCAVE OPTICAL LIQUID-GLASS REFRACTION & DUAL-TILE ORBIT
+    // High-res 124x124 rounded-squircle SDF bevel normal map for <feDisplacementMap>
+    // =========================================================================
+    (function initLiquidGlassOrbit() {
+      const tileBack = document.getElementById('pickerTileBack');
+      const tileGlass = document.getElementById('pickerTileGlass');
+      const refractClone = document.getElementById('refractClone');
+      const refractMapImg = document.getElementById('refractMapImg');
+      if (!tileBack || !tileGlass || !refractClone) return;
+
+      // 1. Generate 124x124 rounded-squircle concave bevel displacement map
+      if (refractMapImg) {
+        const size = 124;
+        const half = size / 2;
+        const cornerR = 36;
+        const bevelW = 28;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const data = img.data;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const px = x + 0.5 - half;
+            const py = y + 0.5 - half;
+            const bx = half - cornerR;
+            const by = half - cornerR;
+            const qx = Math.abs(px) - bx;
+            const qy = Math.abs(py) - by;
+            const ox = Math.max(qx, 0);
+            const oy = Math.max(qy, 0);
+            const outerDist = Math.hypot(ox, oy);
+            const innerDist = Math.min(Math.max(qx, qy), 0);
+            const sdf = outerDist + innerDist - cornerR;
+            const distFromEdge = Math.max(0, -sdf);
+
+            let nx = 0;
+            let ny = 0;
+
+            if (distFromEdge < bevelW) {
+              const t = 1 - distFromEdge / bevelW;
+              const strength = t * t * (3 - 2 * t);
+
+              if (qx > 0 && qy > 0) {
+                const len = Math.hypot(qx, qy) || 1;
+                nx = (qx / len) * Math.sign(px);
+                ny = (qy / len) * Math.sign(py);
+              } else if (qx > qy) {
+                nx = Math.sign(px);
+                ny = 0;
+              } else {
+                nx = 0;
+                ny = Math.sign(py);
+              }
+
+              nx = -nx * strength;
+              ny = -ny * strength;
+            }
+
+            const idx = (y * size + x) * 4;
+            data[idx] = Math.round(128 + nx * 127);
+            data[idx + 1] = Math.round(128 + ny * 127);
+            data[idx + 2] = 128;
+            data[idx + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(img, 0, 0);
+        refractMapImg.setAttribute('href', canvas.toDataURL('image/png'));
+      }
+
+      // 2. Slow, graceful dual-tile circular orbit (11.5s period)
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const PERIOD_MS = 11500;
+      let startTime = null;
+
+      function renderFrame(timestamp) {
+        if (startTime === null) startTime = timestamp;
+        const elapsed = prefersReduced ? 2200 : (timestamp - startTime);
+        const theta = (elapsed / PERIOD_MS) * Math.PI * 2;
+
+        // Front clear liquid-glass tile: larger smooth almost-circular sweep
+        const gx = 36 + Math.cos(theta) * 20;
+        const gy = -4 + Math.sin(theta) * 15;
+        const gRot = 7 + Math.sin(theta) * 3.5;
+
+        // Back tile: smaller subtle counter-orbit
+        const bx = -36 + Math.cos(theta + Math.PI) * 6.5;
+        const by = 8 + Math.sin(theta + Math.PI) * 4.5;
+        const bRot = -9 + Math.cos(theta) * 2.2;
+
+        tileBack.style.transform = `translate3d(${bx.toFixed(2)}px, ${by.toFixed(2)}px, 0) rotate(${bRot.toFixed(2)}deg)`;
+        tileGlass.style.transform = `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) rotate(${gRot.toFixed(2)}deg)`;
+
+        const dx = bx - gx;
+        const dy = by - gy;
+        const rad = (-gRot * Math.PI) / 180;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad);
+        const lx = dx * cosA - dy * sinA;
+        const ly = dx * sinA + dy * cosA;
+        const relRot = bRot - gRot;
+
+        refractClone.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) rotate(${relRot.toFixed(2)}deg)`;
+
+        if (!prefersReduced) {
+          requestAnimationFrame(renderFrame);
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
